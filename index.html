@@ -1798,20 +1798,18 @@ function setInputMode(mode) {
   const isTyping = mode === 'TYPING';
   const btnSettingTimer = document.getElementById('settingBtnModeTimer');
   const btnSettingTyping = document.getElementById('settingBtnModeTyping');
+  const timerClockWrap = document.querySelector('.timer-clock-wrap');
 
   if (btnModeTimer) btnModeTimer.classList.toggle('active', !isTyping);
   if (btnModeTyping) btnModeTyping.classList.toggle('active', isTyping);
   if (btnSettingTimer) btnSettingTimer.classList.toggle('active', !isTyping);
   if (btnSettingTyping) btnSettingTyping.classList.toggle('active', isTyping);
 
-  if (typingInputBox) typingInputBox.style.display = isTyping ? 'flex' : 'none';
-  if (isTyping) {
-    if (typeof inspectionStatus !== 'undefined' && inspectionStatus) inspectionStatus.innerText = '';
-    if (typeof timerDisplay !== 'undefined' && timerDisplay) {
-      timerDisplay.className = 'timer-display';
-      timerDisplay.innerText = '0.00';
-    }
+  if (timerClockWrap) timerClockWrap.style.display = isTyping ? 'none' : '';
+  if (typeof inspectionStatus !== 'undefined' && inspectionStatus) {
+    inspectionStatus.style.display = isTyping ? 'none' : '';
   }
+  if (typingInputBox) typingInputBox.style.display = isTyping ? 'flex' : 'none';
   if (typeof updateInspectionClockIcon === 'function') updateInspectionClockIcon();
 
   if (isTyping && typingTimeInput) {
