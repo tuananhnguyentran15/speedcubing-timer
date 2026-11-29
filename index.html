@@ -1818,6 +1818,7 @@ function setInputMode(mode) {
   if (isTyping && typingTimeInput) {
     setTimeout(() => typingTimeInput.focus(), 0);
   }
+}
 function parseTypedTimeToMs(rawStr) {
   const cleaned = rawStr.trim().replace(',', '.');
   if (!cleaned) return NaN;
