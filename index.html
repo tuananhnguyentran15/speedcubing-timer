@@ -1243,15 +1243,7 @@ function renderCthGrid(data = cthData) {
       closeSettingsModal();
     }
 
-    function updateSessionDropdown() {
-      sessionSelect.innerHTML = '';
-      Object.keys(allData).forEach(sessionName => {
-        const opt = document.createElement('option');
-        opt.value = sessionName;
-        opt.innerText = sessionName;
-        if (sessionName === currentSession) opt.selected = true;
-        sessionSelect.appendChild(opt);
-        function updateSessionDropdown() {
+   function updateSessionDropdown() {
   sessionSelect.innerHTML = '';
   Object.keys(allData).forEach(sessionName => {
     const opt = document.createElement('option');
@@ -1267,32 +1259,37 @@ function renderCthGrid(data = cthData) {
   sessionSelect.appendChild(addOpt);
 }
 
-    function promptNewSession() {
-      let name = prompt("Nhập tên session mới:", "Session " + (Object.keys(allData).length + 1));
-      if (!name) return;
-      name = name.trim();
-      if (allData[name]) {
-        alert("Session này đã tồn tại!");
-        return;
-      }
-      allData[name] = [];
-      currentSession = name;
-      updateSessionDropdown();
-      saveAndRender();
-      newScramble();
-    }
+function promptNewSession() {
+  let name = prompt("Nhập tên session mới:", "Session " + (Object.keys(allData).length + 1));
+  if (!name) return;
+  name = name.trim();
+  if (allData[name]) {
+    alert("Session này đã tồn tại!");
+    return;
+  }
+  allData[name] = [];
+  currentSession = name;
+  updateSessionDropdown();
+  saveAndRender();
+  newScramble();
+}
 
-    function changeEvent() {
-      currentEvent = document.getElementById('eventSelect').value;
-      newScramble();
-    }
+function changeEvent() {
+  currentEvent = document.getElementById('eventSelect').value;
+  newScramble();
+}
 
-    function changeSession() {
-      currentSession = sessionSelect.value;
-      if (!allData[currentSession]) allData[currentSession] = [];
-      saveAndRender();
-      newScramble();
-    }
+function changeSession() {
+  if (sessionSelect.value === '__NEW_SESSION__') {
+    sessionSelect.value = currentSession;
+    promptNewSession();
+    return;
+  }
+  currentSession = sessionSelect.value;
+  if (!allData[currentSession]) allData[currentSession] = [];
+  saveAndRender();
+  newScramble();
+}
 
     function generateScramble() {
       if (currentEvent === '333') {
