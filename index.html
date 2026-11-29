@@ -1440,54 +1440,48 @@ function renderCthGrid(data = cthData) {
     }
 
     function handleTimerAction() {
-      if (!document.getElementById('timerView').classList.contains('active')) return;
-      if (resultModal.classList.contains('active') || manualModal.classList.contains('active') || settingsModal.classList.contains('active')) return;
-
-      if (state === 'RUNNING') {
-        stopTimer();
-        return;
-      }
-
-      if (state === 'IDLE') {
-        if (inspectionEnabled) {
-          startInspection();
-        } else {
-          state = 'HOLDING';
-          document.body.classList.add('zen-mode');
-          timerDisplay.className = 'timer-display holding';
-          holdingTimeout = setTimeout(() => {
-            state = 'READY';
-            timerDisplay.className = 'timer-display ready';
-          }, 300);
-        }
-        return;
-      }
-
-      if (state === 'INSPECTING') {
-        state = 'HOLDING';
-        timerDisplay.className = 'timer-display holding';
-        holdingTimeout = setTimeout(() => {
-          state = 'READY';
-          timerDisplay.className = 'timer-display ready';
-        }, 300);
-      }
+  if (typeof inputMode !== 'undefined' && inputMode === 'TYPING') return;
+  if (!document.getElementById('timerView').classList.contains('active')) return;
+  if (resultModal.classList.contains('active') || manualModal.classList.contains('active') || settingsModal.classList.contains('active')) return;
+  if (state === 'RUNNING') { stopTimer(); return; }
+  if (state === 'IDLE') {
+    if (inspectionEnabled) { startInspection(); }
+    else {
+      state = 'HOLDING';
+      document.body.classList.add('zen-mode');
+      timerDisplay.className = 'timer-display holding';
+      holdingTimeout = setTimeout(() => {
+        state = 'READY';
+        timerDisplay.className = 'timer-display ready';
+      }, 300);
     }
+    return;
+  }
+  if (state === 'INSPECTING') {
+    state = 'HOLDING';
+    timerDisplay.className = 'timer-display holding';
+    holdingTimeout = setTimeout(() => {
+      state = 'READY';
+      timerDisplay.className = 'timer-display ready';
+    }, 300);
+  }
+}
 
-    function handleTimerRelease() {
-      if (!document.getElementById('timerView').classList.contains('active')) return;
-      if (resultModal.classList.contains('active') || manualModal.classList.contains('active') || settingsModal.classList.contains('active')) return;
-
-      if (state === 'HOLDING') {
-        clearTimeout(holdingTimeout);
-        state = inspectionEnabled ? 'INSPECTING' : 'IDLE';
-        if (!inspectionEnabled) document.body.classList.remove('zen-mode');
-        timerDisplay.className = inspectionEnabled ? 'timer-display inspecting' : 'timer-display';
-      } else if (state === 'READY') {
-        if (inspectionInterval) clearInterval(inspectionInterval);
-        inspectionStatus.innerText = '';
-        startTimer();
-      }
-    }
+function handleTimerRelease() {
+  if (typeof inputMode !== 'undefined' && inputMode === 'TYPING') return;
+  if (!document.getElementById('timerView').classList.contains('active')) return;
+  if (resultModal.classList.contains('active') || manualModal.classList.contains('active') || settingsModal.classList.contains('active')) return;
+  if (state === 'HOLDING') {
+    clearTimeout(holdingTimeout);
+    state = inspectionEnabled ? 'INSPECTING' : 'IDLE';
+    if (!inspectionEnabled) document.body.classList.remove('zen-mode');
+    timerDisplay.className = inspectionEnabled ? 'timer-display inspecting' : 'timer-display';
+  } else if (state === 'READY') {
+    if (inspectionInterval) clearInterval(inspectionInterval);
+    inspectionStatus.innerText = '';
+    startTimer();
+  }
+}
 
     function startTimer() {
       state = 'RUNNING';
