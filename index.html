@@ -1818,18 +1818,38 @@ function parseTypedTimeToMs(rawStr) {
     const parts = cleaned.split(':');
     if (parts.length !== 2) return NaN;
     const minutes = Number(parts[0]);
-    const seconds = Number(parts[1]);
+    let secPart = parts[1].trim();
+    if (!/^\d+(\.\d+)?$/.test(secPart)) return NaN;
+    if (!secPart.includes('.') && secPart.length >= 3) {
+      secPart = secPart.slice(0, -2) + '.' + secPart.slice(-2);
+    }
+    const seconds = Number(secPart);
     if (Number.isNaN(minutes) || Number.isNaN(seconds) || minutes < 0 || seconds < 0) {
       return NaN;
     }
     return (minutes * 60 + seconds) * 1000;
   }
 
+  if (/^\d+$/.test(cleaned)) {
+    const digits = cleaned.padStart(3, '0');
+    const centiseconds = Number(digits.slice(-2));
+    const rest = digits.slice(0, -2);
+    let minutes = 0;
+    let seconds = 0;
+    if (rest.length > 2) {
+      minutes = Number(rest.slice(0, -2));
+      seconds = Number(rest.slice(-2));
+    } else {
+      seconds = Number(rest);
+    }
+    const totalMs = (minutes * 60 + seconds) * 1000 + centiseconds * 10;
+    return totalMs > 0 ? totalMs : NaN;
+  }
+
   const seconds = Number(cleaned);
   if (Number.isNaN(seconds) || seconds <= 0) return NaN;
   return seconds * 1000;
 }
-
 function submitTypedSolve() {
   if (!typingTimeInput) return;
   const ms = parseTypedTimeToMs(typingTimeInput.value);
