@@ -1804,15 +1804,20 @@ function setInputMode(mode) {
   if (btnSettingTimer) btnSettingTimer.classList.toggle('active', !isTyping);
   if (btnSettingTyping) btnSettingTyping.classList.toggle('active', isTyping);
 
-  // Hiện #typingInputBox và ẩn #timerDisplay khi chọn Typing
   if (typingInputBox) typingInputBox.style.display = isTyping ? 'flex' : 'none';
+  if (isTyping) {
+    if (typeof inspectionStatus !== 'undefined' && inspectionStatus) inspectionStatus.innerText = '';
+    if (typeof timerDisplay !== 'undefined' && timerDisplay) {
+      timerDisplay.className = 'timer-display';
+      timerDisplay.innerText = '0.00';
+    }
+  }
   if (typeof updateInspectionClockIcon === 'function') updateInspectionClockIcon();
 
   if (isTyping && typingTimeInput) {
     setTimeout(() => typingTimeInput.focus(), 0);
   }
 }
-
 function parseTypedTimeToMs(rawStr) {
   const cleaned = rawStr.trim().replace(',', '.');
   if (!cleaned) return NaN;
