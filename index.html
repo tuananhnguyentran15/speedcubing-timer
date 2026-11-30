@@ -1859,8 +1859,7 @@ function parseTypedTimeToMs(rawStr) {
   if (Number.isNaN(seconds) || seconds <= 0) return NaN;
   return seconds * 1000;
 }
-function submitTypedSolve() {
-  
+
   function submitTypedSolve() {
   if (!typingTimeInput) return;
   const ms = parseTypedTimeToMs(typingTimeInput.value);
@@ -1907,6 +1906,7 @@ function submitTypedSolve() {
   typingTimeInput.value = '';
   typingTimeInput.focus();
 }
+    }
 document.getElementById('settingBtnModeTimer')?.addEventListener('click', () => setInputMode('TIMER'));
 document.getElementById('settingBtnModeTyping')?.addEventListener('click', () => setInputMode('TYPING'));
 btnModeTimer?.addEventListener('click', () => setInputMode('TIMER'));
