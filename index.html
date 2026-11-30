@@ -1860,6 +1860,7 @@ function parseTypedTimeToMs(rawStr) {
   return seconds * 1000;
 }
 function submitTypedSolve() {
+  
   if (!typingTimeInput) return;
   const ms = parseTypedTimeToMs(typingTimeInput.value);
   if (Number.isNaN(ms)) {
@@ -1878,6 +1879,32 @@ function submitTypedSolve() {
   if (typeof allData !== 'undefined' && typeof currentSession !== 'undefined') {
     if (!allData[currentSession]) allData[currentSession] = [];
     allData[currentSession].unshift(newSolve);
+    const prevSolve = allData[currentSession][1];
+const currentSec = (ms / 1000).toFixed(2);
+let deltaText = '(lượt đầu)';
+let deltaColor = '#64748b';
+
+if (prevSolve && typeof prevSolve.rawTime === 'number') {
+  const diffSec = (ms - prevSolve.rawTime) / 1000;
+  const sign = diffSec >= 0 ? '+' : '-';
+  deltaText = `(${sign}${Math.abs(diffSec).toFixed(2)})`;
+  deltaColor = diffSec >= 0 ? '#ef4444' : '#16a34a';
+}
+
+let box = document.getElementById('typedDeltaBadge');
+if (!box) {
+  box = document.createElement('div');
+  box.id = 'typedDeltaBadge';
+  box.style.cssText = 'position:fixed;right:24px;bottom:24px;text-align:right;font-family:"JetBrains Mono",monospace;z-index:50;pointer-events:none;';
+  box.innerHTML = '<div id="typedDeltaTime" style="font-size:2.25rem;font-weight:800;line-height:1.05;color:#0f172a;"></div><div id="typedDeltaDiff" style="font-size:0.95rem;font-weight:700;margin-top:2px;"></div>';
+  document.body.appendChild(box);
+}
+
+document.getElementById('typedDeltaTime').textContent = currentSec;
+const diffEl = document.getElementById('typedDeltaDiff');
+diffEl.textContent = deltaText;
+diffEl.style.color = deltaColor;
+box.style.display = 'block';
   }
   if (typeof saveAndRender === 'function') saveAndRender();
   if (typeof newScramble === 'function') newScramble();
