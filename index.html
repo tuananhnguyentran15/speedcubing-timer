@@ -1895,16 +1895,10 @@ let box = document.getElementById('typedDeltaBadge');
 if (!box) {
   box = document.createElement('div');
   box.id = 'typedDeltaBadge';
-box.style.cssText = 'position:fixed;right:32px;top:50%;transform:translateY(-50%);text-align:right;font-family:"JetBrains Mono",monospace;z-index:50;pointer-events:none;';
   box.innerHTML = '<div id="typedDeltaTime" style="font-size:2.25rem;font-weight:800;line-height:1.05;color:#0f172a;"></div><div id="typedDeltaDiff" style="font-size:0.95rem;font-weight:700;margin-top:2px;"></div>';
   document.body.appendChild(box);
 }
-} else {
-  box.style.top = '50%';
-  box.style.bottom = 'auto';
-  box.style.right = '32px';
-  box.style.transform = 'translateY(-50%)';
-}
+box.style.cssText = 'position:fixed;right:32px;top:50%;transform:translateY(-50%);text-align:right;font-family:"JetBrains Mono",monospace;z-index:50;pointer-events:none;display:block;';
 document.getElementById('typedDeltaTime').textContent = currentSec;
 const diffEl = document.getElementById('typedDeltaDiff');
 diffEl.textContent = deltaText;
@@ -1917,7 +1911,7 @@ box.style.display = 'block';
   typingTimeInput.value = '';
   typingTimeInput.focus();
 }
-
+    }
 document.getElementById('settingBtnModeTimer')?.addEventListener('click', () => setInputMode('TIMER'));
 document.getElementById('settingBtnModeTyping')?.addEventListener('click', () => setInputMode('TYPING'));
 btnModeTimer?.addEventListener('click', () => setInputMode('TIMER'));
