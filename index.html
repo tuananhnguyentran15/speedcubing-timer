@@ -1510,26 +1510,23 @@ function handleTimerRelease() {
       }, 10);
     }
 
-    function stopTimer() {
-      clearInterval(timerInterval);
-      currentRawTime = performance.now() - startTime;
-      
-      const newSolve = {
-        id: Date.now(),
-        rawTime: currentRawTime,
-        penalty: inspectionPenalty,
-        scramble: scrambleDisplay.innerText
-      };
-
-      if (!allData[currentSession]) allData[currentSession] = [];
-      allData[currentSession].unshift(newSolve);
-      saveAndRender();
-      
-      state = 'IDLE';
-      document.body.classList.remove('zen-mode');
-      timerDisplay.innerText = '0.00';
-      newScramble();
-      
+   function stopTimer() {
+  clearInterval(timerInterval);
+  currentRawTime = performance.now() - startTime;
+  const newSolve = {
+    id: Date.now(),
+    rawTime: currentRawTime,
+    penalty: inspectionPenalty,
+    scramble: scrambleDisplay.innerText
+  };
+  if (!allData[currentSession]) allData[currentSession] = [];
+  allData[currentSession].unshift(newSolve);
+  saveAndRender();
+  state = 'IDLE';
+  document.body.classList.remove('zen-mode');
+  timerDisplay.innerText = formatTime(currentRawTime, inspectionPenalty);
+  newScramble();
+}
       //openModal(newSolve);
     }
 
