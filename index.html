@@ -906,18 +906,41 @@ s<!DOCTYPE html>
 
   </div>
 
-  <div class="modal-overlay" id="resultModal">
-    <div class="modal-card">
-      <div class="modal-scramble" id="modalScramble">R U R' U'...</div>
-      <div class="modal-time" id="modalTime">12.34</div>
-      <div class="modal-buttons">
-        <button class="modal-btn btn-plus2" id="modalBtnPlus2" onclick="setModalPenalty(2)">+2s</button>
-        <button class="modal-btn btn-dnf" id="modalBtnDNF" onclick="setModalPenalty('DNF')">DNF</button>
-        <button class="modal-btn btn-delete" onclick="deleteModalSolve()">Xóa</button>
-        <button class="modal-btn modal-ok" onclick="closeModal()">Tiếp tục (Enter)</button>
-      </div>
+ <div class="modal-overlay" id="resultModal">
+  <div class="modal-card" id="detailModalCard" style="background: #f8d9d9; color: #111827; max-width: 520px; width: 92%; text-align: center; padding: 1.5rem; border-radius: 8px;">
+    <div id="modalSolveTitle" style="font-size: 1.35rem; font-weight: 800; margin-bottom: 0.25rem;">Solves No. 1</div>
+    <div class="modal-time" id="modalTime" style="font-size: 3rem; font-weight: 500; line-height: 1.1; margin-bottom: 1rem; color: #111827;">0.35</div>
+
+    <div style="display: flex; justify-content: center; align-items: center; gap: 0.45rem; font-size: 1.1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+      <button type="button" onclick="copyModalSummary()" title="Sao chép" style="background: transparent; border: none; cursor: pointer; font-size: 1.15rem;">📋</button>
+      <span style="color: #9ca3af;">|</span>
+      <button type="button" id="modalBtnOK" onclick="setModalPenalty(0)" style="background: #d1d5db; color: #1d4ed8; border: 1px solid #9ca3af; padding: 0.1rem 0.45rem; cursor: pointer; font-size: 1.05rem;">OK</button>
+      <span style="color: #9ca3af;">|</span>
+      <button type="button" id="modalBtnPlus2" onclick="setModalPenalty(2)" style="background: transparent; color: #1d4ed8; border: none; cursor: pointer; font-size: 1.05rem;">+2</button>
+      <span style="color: #9ca3af;">|</span>
+      <button type="button" id="modalBtnDNF" onclick="setModalPenalty('DNF')" style="background: transparent; color: #1d4ed8; border: none; cursor: pointer; font-size: 1.05rem;">DNF</button>
+      <span style="color: #9ca3af;">|</span>
+      <button type="button" onclick="deleteModalSolve()" title="Xóa lượt giải" style="background: #f3f4f6; color: #111827; border: 1px solid #9ca3af; padding: 0.05rem 0.45rem; cursor: pointer; font-size: 1rem;">X</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 95px 1fr; gap: 0.45rem 0.6rem; align-items: center; max-width: 390px; margin: 0 auto 1.35rem auto; text-align: right; font-size: 1.1rem;">
+      <label for="modalCommentInput" style="color: #111827;">bình luận</label>
+      <input type="text" id="modalCommentInput" placeholder="" style="width: 100%; padding: 0.3rem 0.5rem; font-size: 1rem; background: #f3ecec; color: #111827; border: 1px solid #9ca3af; border-radius: 3px;">
+
+      <label for="modalScramble" style="color: #2563eb;">tráo</label>
+      <input type="text" id="modalScramble" readonly style="width: 100%; padding: 0.3rem 0.5rem; font-size: 1rem; background: #f3ecec; color: #111827; border: 1px solid #9ca3af; border-radius: 3px;">
+
+      <label for="modalTimestamp" style="color: #111827;">Thời gian</label>
+      <input type="text" id="modalTimestamp" readonly style="width: 100%; padding: 0.3rem 0.5rem; font-size: 1rem; background: #f3ecec; color: #111827; border: 1px solid #9ca3af; border-radius: 3px;">
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 1.25rem; flex-wrap: wrap;">
+      <button type="button" onclick="saveAndCloseDetailModal()" style="background: #f3ecec; color: #111827; border: 1px solid #9ca3af; padding: 0.35rem 0.85rem; border-radius: 3px; cursor: pointer; font-size: 1rem;">Đồng Ý</button>
+      <button type="button" onclick="showOneSolveStat()" style="background: #f3ecec; color: #111827; border: 1px solid #9ca3af; padding: 0.35rem 0.85rem; border-radius: 3px; cursor: pointer; font-size: 1rem;">1-solve stat.</button>
+      <button type="button" onclick="retryModalScramble()" style="background: #f3ecec; color: #111827; border: 1px solid #9ca3af; padding: 0.35rem 0.85rem; border-radius: 3px; cursor: pointer; font-size: 1rem;">Thử lại</button>
     </div>
   </div>
+</div>
 
   <div class="modal-overlay" id="manualModal">
     <div class="modal-card">
@@ -1647,7 +1670,7 @@ function handleTimerRelease() {
         const safeScramble = solve.scramble.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         
         wrapper.innerHTML = `
-          <div class="solve-item" onclick="toggleSolveScramble(this)" title="Nhấp để hiện/ẩn scramble">
+          <div class="solve-item" onclick="openDetailModal(${index})" title="Nhấp để xem chi tiết lượt giải">
             <span class="solve-index">#${solves.length - index}</span>
             <span class="solve-time">${formatTime(solve.rawTime, solve.penalty)}</span>
             <div class="solve-actions" onclick="event.stopPropagation()">
@@ -1662,7 +1685,97 @@ function handleTimerRelease() {
         solvesList.appendChild(wrapper);
       });
     }
+let currentDetailIndex = null;
 
+function formatDetailDateTime(ts) {
+  const d = new Date(ts || Date.now());
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function openDetailModal(index) {
+  const solves = allData[currentSession] || [];
+  const solve = solves[index];
+  if (!solve) return;
+  currentDetailIndex = index;
+
+  document.getElementById('modalSolveTitle').innerText = `Solves No. ${solves.length - index}`;
+  document.getElementById('modalTime').innerText = formatTime(solve.rawTime, solve.penalty);
+  document.getElementById('modalCommentInput').value = solve.comment || '';
+  document.getElementById('modalScramble').value = solve.scramble || '';
+  document.getElementById('modalTimestamp').value = formatDetailDateTime(solve.id);
+
+  const okBtn = document.getElementById('modalBtnOK');
+  const p2Btn = document.getElementById('modalBtnPlus2');
+  const dnfBtn = document.getElementById('modalBtnDNF');
+  const resetBtnStyle = (el, active) => {
+    if (!el) return;
+    el.style.background = active ? '#d1d5db' : 'transparent';
+    el.style.border = active ? '1px solid #9ca3af' : 'none';
+    el.style.padding = active ? '0.1rem 0.45rem' : '0';
+  };
+  resetBtnStyle(okBtn, !solve.penalty);
+  resetBtnStyle(p2Btn, solve.penalty === 2);
+  resetBtnStyle(dnfBtn, solve.penalty === 'DNF');
+
+  document.getElementById('resultModal').classList.add('active');
+}
+
+function setModalPenalty(val) {
+  const solves = allData[currentSession] || [];
+  const solve = solves[currentDetailIndex];
+  if (!solve) return;
+  solve.penalty = val;
+  saveAndRender();
+  openDetailModal(currentDetailIndex);
+}
+
+function deleteModalSolve() {
+  const solves = allData[currentSession] || [];
+  if (currentDetailIndex === null || !solves[currentDetailIndex]) return;
+  solves.splice(currentDetailIndex, 1);
+  saveAndRender();
+  document.getElementById('resultModal').classList.remove('active');
+  currentDetailIndex = null;
+}
+
+function saveAndCloseDetailModal() {
+  const solves = allData[currentSession] || [];
+  const solve = solves[currentDetailIndex];
+  if (solve) {
+    solve.comment = document.getElementById('modalCommentInput').value.trim();
+    saveAndRender();
+  }
+  document.getElementById('resultModal').classList.remove('active');
+  currentDetailIndex = null;
+}
+
+function showOneSolveStat() {
+  const solves = allData[currentSession] || [];
+  const solve = solves[currentDetailIndex];
+  if (!solve) return;
+  const timeText = formatTime(solve.rawTime, solve.penalty);
+  const ao5Text = document.getElementById('statAo5')?.innerText || '--';
+  const ao12Text = document.getElementById('statAo12')?.innerText || '--';
+  alert(`Thời gian lượt này: ${timeText}\nPhạt: ${solve.penalty || 'OK'}\nAO5 hiện tại: ${ao5Text}\nAO12 hiện tại: ${ao12Text}`);
+}
+
+function retryModalScramble() {
+  const scramble = document.getElementById('modalScramble')?.value || '';
+  if (scramble) {
+    scrambleDisplay.innerText = scramble;
+  }
+  document.getElementById('resultModal').classList.remove('active');
+  currentDetailIndex = null;
+}
+
+function copyModalSummary() {
+  const solves = allData[currentSession] || [];
+  const solve = solves[currentDetailIndex];
+  if (!solve) return;
+  const text = `${formatTime(solve.rawTime, solve.penalty)} | ${solve.scramble || ''}`;
+  navigator.clipboard?.writeText(text);
+}
     function saveAndRender() {
       localStorage.setItem('speedcubing_pro_data_v30', JSON.stringify(allData));
       renderHistory();
